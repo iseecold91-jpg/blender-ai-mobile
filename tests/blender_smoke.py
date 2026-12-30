@@ -11,9 +11,9 @@ from ai_copilot import executor, tools
 ai_copilot.register()
 
 
-def run(name, **args):
-    tools.validate(name, args)
-    return executor.execute(name, args)
+def run(tool, /, **args):
+    tools.validate(tool, args)
+    return executor.execute(tool, args)
 
 
 for shape in ("cube", "uv_sphere", "cylinder", "cone", "plane"):
