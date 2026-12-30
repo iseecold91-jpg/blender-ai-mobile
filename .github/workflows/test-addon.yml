@@ -1,0 +1,12 @@
+# AI add-on unit tests and packaging. No Blender involved.
+name: addon-tests
+on: [push, workflow_dispatch]
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - run: python3 scripts/package_addon.py
+      - uses: actions/upload-artifact@v4
+        with: {name: ai-copilot-addon, path: dist/*.zip}

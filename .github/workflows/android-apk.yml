@@ -1,0 +1,60 @@
+# Builds Blender's official `android` branch with AI Copilot bundled. Start it from the Actions tab.
+# STATUS: not yet run. Recipe follows upstream's build notes plus the fixes reported by
+# github.com/Thuwarakan/Blunter_pocket (GPL-3.0-or-later), pinned to the commit they built.
+name: android-apk
+on: workflow_dispatch
+env:
+  BLENDER_COMMIT: e1cb584828e8f9cb1083933d495e27d96cbbd4fd
+  NDK_VERSION: 30.0.16248370
+  BUILD_DIR: /mnt/work/build
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - name: Add-on unit tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Disk space and tools
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo mkdir -p /mnt/work && sudo chown "$USER" /mnt/work
+          sudo apt-get update
+          sudo apt-get install -y ninja-build ccache git-lfs gcc-14 g++-14
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" >/dev/null || true
+          test -f "$ANDROID_HOME/ndk/$NDK_VERSION/source.properties"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: ccache-
+      - name: Fetch Blender and prebuilt libraries
+        run: |
+          git lfs install
+          git init -q /mnt/work/blender && cd /mnt/work/blender
+          git remote add origin https://projects.blender.org/blender/blender.git
+          git fetch --depth 1 origin "$BLENDER_COMMIT"
+          git checkout -q FETCH_HEAD
+          git lfs pull
+          for lib in lib/android_arm64 lib/linux_x64; do
+            git -c "submodule.$lib.update=checkout" submodule update --init --depth 1 "$lib"
+            git -C "$lib" lfs pull
+          done
+      - name: Bundle AI Copilot
+        run: cp -r addon/ai_copilot /mnt/work/blender/scripts/addons_core/
+      - name: Compile
+        timeout-minutes: 300
+        run: |
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/$NDK_VERSION" CC=gcc-14 CXX=g++-14
+          make -C /mnt/work/blender android arm64 release ninja ccache \
+            ANDROID_NDK_ROOT="$ANDROID_NDK_ROOT" BUILD_DIR="$BUILD_DIR" \
+            BUILD_CMAKE_ARGS="-DTEST_PYTHON_EXE=$(command -v python3)"
+      - name: Package APK
+        run: cmake --build "$BUILD_DIR" --target gradle_assemble
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-ai-mobile-apk
+          path: /mnt/work/build/gradle/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

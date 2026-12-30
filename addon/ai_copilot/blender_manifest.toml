@@ -1,0 +1,12 @@
+schema_version = "1.0.0"
+id = "ai_copilot"
+version = "0.1.0"
+name = "AI Copilot"
+tagline = "Control the scene with natural language"
+maintainer = "Blender AI Mobile project"
+type = "add-on"
+blender_version_min = "5.0.0"
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+network = "Send prompts and scene data to the AI provider you configure"
