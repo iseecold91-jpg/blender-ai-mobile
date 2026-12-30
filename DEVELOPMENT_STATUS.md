@@ -14,10 +14,10 @@
 
 ## Blockers
 - This workspace gets 403 from projects.blender.org (prebuilt libraries) and dl.google.com (NDK).
-- No GitHub account linked, so code cannot be pushed or workflows started from here.
+- GitHub account linked (iseecold91-jpg), but repository `blender-ai-mobile` does not exist yet and cannot be created from this session.
 
 ## Next
-1. Owner links GitHub (or uploads the files) and runs the test workflows; fix what fails.
+1. Owner creates the empty public repository; push, then check the test runs and fix what fails.
 2. Run `android-apk`; fix build errors.
 3. Device test on the owner's phone.
 4. Rigging, Geometry Nodes, texture and render tools; then the mobile UI.
