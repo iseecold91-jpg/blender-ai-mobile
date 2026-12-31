@@ -15,3 +15,4 @@ jobs:
       - run: |
           cp -r addon/ai_copilot blender/5.3/scripts/addons_core/
           blender/blender -b --factory-startup --python-exit-code 1 -P tests/blender_bundled.py
+          blender/blender -b --factory-startup --online-mode --python-exit-code 1 -P tests/blender_agent.py

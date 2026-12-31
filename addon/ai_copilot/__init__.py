@@ -2,7 +2,7 @@
 """AI Copilot: natural-language control of the Blender scene."""
 import importlib
 
-bl_info = {"name": "AI Copilot", "version": (0, 1, 0), "blender": (5, 0, 0),
+bl_info = {"name": "AI Copilot", "version": (0, 2, 0), "blender": (5, 0, 0),
            "location": "3D Viewport > Sidebar > AI", "category": "3D View"}
 
 try:
@@ -11,7 +11,7 @@ except ImportError:  # lets the pure-Python modules be unit tested outside Blend
     bpy = None
 
 if bpy is not None:
-    for _name in ("tools", "providers", "agent", "executor", "ui"):
+    for _name in ("tools", "providers", "chat", "keys", "agent", "executor", "ui"):
         importlib.import_module("." + _name, __package__)
 
     def register():

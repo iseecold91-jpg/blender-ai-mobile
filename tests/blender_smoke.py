@@ -38,3 +38,20 @@ run("delete_object", name=name)
 assert name not in bpy.data.objects
 ai_copilot.unregister()
 print("SMOKE TEST PASSED")
+
+ai_copilot.register()
+made = run("create_mesh", name="tri", vertices=[[0, 0, 0], [1, 0, 0], [0, 1, 0]], faces=[[0, 1, 2]])
+assert made["faces"] == 1
+twin = run("duplicate_object", name=made["name"], new_name="tri2", location=[2, 0, 0])["name"]
+run("set_parent", child=twin, parent=made["name"])
+assert abs(bpy.data.objects[twin].matrix_world.translation.x - 2) < 1e-4
+try:
+    run("set_parent", child=made["name"], parent=twin)
+    raise SystemExit("loop not rejected")
+except tools.ToolError:
+    pass
+before = (len(bpy.data.objects), len(bpy.data.meshes), len(bpy.data.materials))
+executor.self_test()
+assert before == (len(bpy.data.objects), len(bpy.data.meshes), len(bpy.data.materials))
+ai_copilot.unregister()
+print("NEW TOOLS TEST PASSED")

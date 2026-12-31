@@ -45,9 +45,14 @@ def get_scene_info(args):
         "location": [round(v, 3) for v in o.location],
         "rotation_degrees": [round(degrees(v), 1) for v in o.rotation_euler],
         "scale": [round(v, 3) for v in o.scale],
+        "parent": o.parent.name if o.parent else None,
         "materials": [s.material.name for s in o.material_slots if s.material],
     } for o in list(scene.objects)[:200]]
-    return {"objects": objects, "total_objects": len(scene.objects),
+    active = bpy.context.view_layer.objects.active
+    return {"active": active.name if active else None,
+            "selected": [o.name for o in scene.objects if o.select_get()][:50],
+            "current_frame": scene.frame_current,
+            "objects": objects, "total_objects": len(scene.objects),
             "frame_range": [scene.frame_start, scene.frame_end],
             "engine": scene.render.engine}
 
@@ -74,6 +79,45 @@ def add_primitive(args):
     obj = _link(name, mesh)
     _transform(obj, args)
     return {"name": obj.name}
+
+
+def create_mesh(args):
+    vertices, faces = args["vertices"], args["faces"]
+    for face in faces:
+        if max(face) >= len(vertices) or len(set(face)) != len(face):
+            raise ToolError(f"bad face {face}")
+    mesh = bpy.data.meshes.new(args["name"])
+    mesh.from_pydata(vertices, [], faces)
+    mesh.validate()
+    mesh.update()
+    obj = _link(args["name"], mesh)
+    _transform(obj, args)
+    return {"name": obj.name, "vertices": len(mesh.vertices), "faces": len(mesh.polygons)}
+
+
+def duplicate_object(args):
+    source = _get(args["name"])
+    obj = source.copy()
+    if source.data:
+        obj.data = source.data.copy()
+    if "new_name" in args:
+        obj.name = args["new_name"]
+    bpy.context.collection.objects.link(obj)
+    _transform(obj, args)
+    return {"name": obj.name}
+
+
+def set_parent(args):
+    child, parent = _get(args["child"]), _get(args["parent"])
+    node = parent
+    while node:
+        if node == child:
+            raise ToolError("that would create a parenting loop")
+        node = node.parent
+    bpy.context.view_layer.update()
+    child.parent = parent
+    child.matrix_parent_inverse = parent.matrix_world.inverted()
+    return {"child": child.name, "parent": parent.name}
 
 
 def transform_object(args):
@@ -191,8 +235,30 @@ def set_render_settings(args):
 
 
 HANDLERS = {f.__name__: f for f in (
-    get_scene_info, add_primitive, transform_object, delete_object, set_material,
+    get_scene_info, add_primitive, create_mesh, duplicate_object, set_parent, transform_object, delete_object, set_material,
     add_modifier, add_light, add_camera, set_keyframes, set_frame_range, set_render_settings)}
+
+
+def scene_context(limit=40):
+    info = get_scene_info({})
+    info["objects"] = info["objects"][:limit]
+    return info
+
+
+def self_test():
+    """Checks the Blender side alone, without any AI. Leaves the scene as it was."""
+    made = execute("add_primitive", {"shape": "cube", "name": "copilot_self_test"})["name"]
+    try:
+        execute("set_material", {"object_name": made, "color": [1, 0, 0]})
+        execute("transform_object", {"name": made, "location": [0, 0, 3]})
+        assert abs(bpy.data.objects[made].location.z - 3) < 1e-4, "transform had no effect"
+    finally:
+        obj = bpy.data.objects[made]
+        mesh, mats = obj.data, [m for m in obj.data.materials if m]
+        bpy.data.objects.remove(obj, do_unlink=True)
+        bpy.data.meshes.remove(mesh)
+        for mat in mats:
+            bpy.data.materials.remove(mat)
 
 
 def execute(name, args):
