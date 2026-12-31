@@ -17,6 +17,10 @@ for i in $(seq 1 24); do
   echo "t=$((i*15))s pid=${pid:-none}"
   [ -n "$pid" ] || { alive=no; break; }
 done
+# A live process is not enough: the Blender activity must still be on screen.
+foreground=no
+adb shell dumpsys activity activities | grep -E 'ResumedActivity' | tee $OUT/resumed.txt
+grep -q "$PKG/.BlenderActivity" $OUT/resumed.txt && foreground=yes
 adb exec-out screencap -p > $OUT/blender.png
 dump files/diagnostics/startup.txt startup.txt
 dump files/diagnostics/blender.log blender.log
@@ -26,6 +30,7 @@ adb logcat -d > $OUT/logcat.txt
 
 # The report screen must show a native crash. Force one if Blender is still running.
 if [ $alive = yes ]; then adb shell run-as $PKG kill -11 "$(adb shell pidof $PKG | tr -d '\r')"; sleep 20; fi
+adb shell dumpsys activity exit-info $PKG | head -40
 adb shell am start -n $PKG/.DiagnosticsActivity
 sleep 20
 adb exec-out screencap -p > $OUT/diagnostics.png
@@ -38,5 +43,10 @@ echo "===== logcat (filtered)"
 grep -E 'STAGE|blender|SDL|vulkan|Vulkan|FATAL|DEBUG   :|libc    :|AndroidRuntime|ndk_translation' $OUT/logcat.txt | grep -v 'chatty' | tail -120
 python3 scripts/screenshot.py $OUT/blender.png BLENDER
 python3 scripts/screenshot.py $OUT/diagnostics.png DIAGNOSTICS
-echo "RESULT: blender_alive_after_startup=$alive crash_report_screen=$report"
-[ $alive = yes ] && [ $report = yes ]
+# Regression: Blender's main() must get past its environment check and keep running.
+entered=no
+grep -q 'creator: entering Blender main' $OUT/logcat.txt && entered=yes
+grep -q 'EXTRACT_DIR is not set' $OUT/logcat.txt && entered=no
+grep -q 'activity destroyed' $OUT/startup.txt && foreground=no
+echo "RESULT: entered_blender_main=$entered alive=$alive foreground=$foreground crash_report_screen=$report"
+[ $entered = yes ] && [ $alive = yes ] && [ $foreground = yes ] && [ $report = yes ]

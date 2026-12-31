@@ -92,6 +92,13 @@ edit(activity, "    @Override\n    protected String[] getLibraries() {",
 
 edit(activity, "        List<String> arguments = new ArrayList<>();\n",
      '''        stage("surface ready, starting Blender main with libraries loaded");
+        /* Set again through SDL's native setenv, so that the C library libblender.so uses
+         * sees them: under ARM translation Os.setenv() in onCreate is not visible to it. */
+        nativeSetenv("BLENDER_ANDROID_EXTRACT_DIR",
+                     new File(getFilesDir(), "extract").getAbsolutePath());
+        nativeSetenv("HOME", new File(getFilesDir(), "home").getAbsolutePath());
+        nativeSetenv("TMPDIR", getCacheDir().getAbsolutePath());
+        nativeSetenv("PYTHONUNBUFFERED", "1");
         List<String> arguments = new ArrayList<>();
         Collections.addAll(arguments, "--log", "*", "--log-level", "info", "--log-file",
                            new File(diagnosticsDir(), "blender.log").getAbsolutePath());
