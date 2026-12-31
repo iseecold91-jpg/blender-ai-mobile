@@ -1,13 +1,16 @@
 # Testing
 
-| Test | Where | Result (2026-12-31) |
+| Test | Where | Result (2026-12-31, 0.2.0) |
 |---|---|---|
-| Unit: validation, URL rules, tool loop, confirmation, HTTP errors | `addon-tests` | 8 passed |
-| Tools in real Blender 5.3.1, desktop Linux (`tests/blender_smoke.py`) | `blender-integration-tests` | Passed (first run failed on a bug in the test helper, fixed) |
-| Bundled add-on enable/disable (`tests/blender_bundled.py`) | `blender-integration-tests` | Passed |
-| Android APK build | `android-apk` run 52760261300 | Succeeded, 1 h 24 min |
-| Static APK check: arm64, min SDK 29, add-on and CA bundle present | `inspect-apk` | Passed |
-| Real AI provider request, Android device | manual | Not run |
+| Unit: validation, provider adapters, model filters, errors, history, key file | `addon-tests` | 17 passed |
+| Blender tools alone, Blender 5.3.1 desktop Linux (`blender_smoke.py`) | `blender-integration-tests` | Passed |
+| Bundled add-on enable/disable | `blender-integration-tests` | Passed |
+| Panel operators to scene through a local fake AI server (`blender_agent.py`) | `blender-integration-tests` | Passed |
+| OpenRouter public model list (real) | `live-provider-tests` | 15 free tool-capable models |
+| Real chat and tool call with Gemini, OpenRouter, Groq | `live-provider-tests` | Skipped: no keys |
+| Android APK build | `android-apk` run 52883399888 | Succeeded |
+| Static APK check | `inspect-apk` run 52884985619 | Passed |
+| Android device | manual | Not run |
 
 Device checklist: add-on installs; keyboard opens for the prompt and key fields; a request over
 HTTPS succeeds; "add a red cube and animate it spinning" works; undo reverts it; delete asks first.

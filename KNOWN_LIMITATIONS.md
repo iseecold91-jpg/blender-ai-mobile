@@ -5,7 +5,11 @@
 - Upstream Android support is in development; devices may crash or be unsupported.
 - arm64 and Vulkan only. Official branch minimum is Android 10.
 - Scene data, including object and material names, is sent to the chosen AI provider.
-- The API key is not saved. It stays in memory while Blender runs.
+- Remembered API keys are unencrypted (no Android Keystore yet); the debug-signed APK can be
+  read through USB debugging.
+- No real Gemini, OpenRouter or Groq chat call has been tested yet (only the public OpenRouter list).
+- Free models vary: some do not make tool calls, or make poor ones. Modelling is limited to
+  primitives, custom meshes, modifiers, parenting and keyframes.
 - Some OpenAI-compatible servers do not support tool calling.
 - "Blender" is a Blender Foundation trademark: check its trademark policy and rename
   before distributing an app publicly.

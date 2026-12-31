@@ -1,16 +1,18 @@
 # Development status (2026-12-31)
 
 ## Done
-- Published: https://github.com/iseecold91-jpg/blender-ai-mobile (branch main).
-- APK built from Blender's `android` branch at e1cb5848 (5.3 alpha) with AI Copilot bundled
-  (run 52760261300, 306 MiB, debug-signed).
-- AI Copilot tools pass in real desktop Blender 5.3.1. 8 unit tests pass.
+- AI Copilot 0.2.0: Gemini, OpenRouter (free models), Groq; Claude and custom APIs optional.
+  Live model lists, connection test, separate Blender tool test, usage-limit handling, history,
+  scene context, 14 tools.
+- Tests pass, including the full panel-to-scene path in Blender 5.3.1 with a fake AI server.
+- APK built with 0.2.0 bundled (run 52883399888) and statically checked.
 
 ## Not verified
-- APK has never run on a device. UI panel, keyboard input and a real API call are untested.
+- No real Gemini, OpenRouter or Groq chat call (no keys). APK never run on a device.
 
 ## Next
-1. Owner installs the APK and reports results (device model, Android version, RAM).
-2. Fix what fails; then publish a release.
-3. Own app name and id, and a stable signing key.
-4. Rigging, Geometry Nodes, texture and render tools; then the mobile UI.
+1. Owner adds a provider key as a repository secret and runs `live-provider-tests`.
+2. Owner installs the APK and reports device model, Android version, RAM and results.
+3. Fix failures; then publish a release.
+4. Own app name/id, stable signing key, Android Keystore for API keys.
+5. Armatures, Geometry Nodes, textures, render tools; then the mobile UI.
