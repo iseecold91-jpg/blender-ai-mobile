@@ -14,3 +14,9 @@
 
 Device checklist: add-on installs; keyboard opens for the prompt and key fields; a request over
 HTTPS succeeds; "add a red cube and animate it spinning" works; undo reverts it; delete asks first.
+
+## Emulator startup test
+`.github/workflows/emulator-startup.yml` installs the APK and checks that Blender's main() is entered,
+the activity stays in the foreground, and the report screen records a forced crash.
+Run 52958169276: main entered and foreground passed; forced-crash record failed; screen black.
+It does not check rendering automatically and does not represent a phone GPU.
