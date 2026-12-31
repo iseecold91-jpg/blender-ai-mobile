@@ -12,3 +12,6 @@ jobs:
           curl -fsSL -o blender.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
           mkdir blender && tar -xf blender.tar.xz -C blender --strip-components=1
           blender/blender -b --factory-startup --python-exit-code 1 -P tests/blender_smoke.py
+      - run: |
+          cp -r addon/ai_copilot blender/5.3/scripts/addons_core/
+          blender/blender -b --factory-startup --python-exit-code 1 -P tests/blender_bundled.py

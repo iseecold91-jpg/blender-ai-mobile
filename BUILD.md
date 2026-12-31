@@ -3,9 +3,11 @@
 1. Create a **public** GitHub repository (standard runners are free for public repositories).
 2. Upload this project, keeping folder names, including `.github/`.
 3. Actions tab: check `addon-tests` and `blender-integration-tests` (they run on push). Then run `android-apk` > Run workflow.
-4. Download the `blender-ai-mobile-apk` artifact, unzip and install it.
+4. Signed in to GitHub, open the finished run, download the `blender-ai-mobile-apk` artifact,
+   unzip it and install `app-release.apk`. Its app id is `org.blender.blender`, so uninstall any
+   other Blender Android build first (save your files).
 
-The first build may take over an hour (another project reports about 77 minutes).
+The first build took 1 h 24 min.
 The APK is signed with a throwaway debug key, so a later build cannot update an earlier one:
 save your .blend files outside the app, uninstall, then install.
 

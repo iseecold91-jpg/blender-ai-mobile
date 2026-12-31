@@ -9,3 +9,4 @@
 - Some OpenAI-compatible servers do not support tool calling.
 - "Blender" is a Blender Foundation trademark: check its trademark policy and rename
   before distributing an app publicly.
+- The built APK still uses the name "Blender", id `org.blender.blender` and a per-build debug key.

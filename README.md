@@ -9,7 +9,8 @@ validated tools. Not affiliated with or endorsed by the Blender Foundation.
 
 ## Try the add-on on an Android phone or tablet
 
-1. Install a Blender APK (see BUILD.md, "Ready-made APKs").
+1. Install a Blender APK. With the APK built by this repository (see BUILD.md), the add-on is
+   already inside: skip step 3 and enable **AI Copilot** under Preferences > Add-ons.
 2. Preferences > System: turn on Allow Online Access.
 3. Preferences > Get Extensions > menu > Install from Disk: pick `ai_copilot-0.1.0.zip`.
 4. In the 3D viewport sidebar, open the **AI** tab, set your API key and send a request.

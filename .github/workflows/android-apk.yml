@@ -1,5 +1,5 @@
 # Builds Blender's official `android` branch with AI Copilot bundled. Start it from the Actions tab.
-# STATUS: not yet run. Recipe follows upstream's build notes plus the fixes reported by
+# STATUS: built successfully 2026-12-30 (run 52760261300); APK not yet tested on a device. Recipe follows upstream's build notes plus the fixes reported by
 # github.com/Thuwarakan/Blunter_pocket (GPL-3.0-or-later), pinned to the commit they built.
 name: android-apk
 on: workflow_dispatch
