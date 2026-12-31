@@ -4,7 +4,7 @@
 name: android-apk
 on: workflow_dispatch
 env:
-  BLENDER_COMMIT: e1cb584828e8f9cb1083933d495e27d96cbbd4fd
+  BLENDER_COMMIT: 2ca6aa7b2800179e5e80ceff261168b274265e7a
   NDK_VERSION: 30.0.16248370
   BUILD_DIR: /mnt/work/build
 jobs:
@@ -44,6 +44,11 @@ jobs:
           done
       - name: Bundle AI Copilot
         run: cp -r addon/ai_copilot /mnt/work/blender/scripts/addons_core/
+      - name: Add startup diagnostics
+        run: python3 android/apply_patches.py /mnt/work/blender
+      - name: Keep one debug signing key between builds
+        uses: actions/cache@v4
+        with: {path: ~/.android/debug.keystore, key: debug-keystore-v1}
       - name: Compile
         timeout-minutes: 300
         run: |
